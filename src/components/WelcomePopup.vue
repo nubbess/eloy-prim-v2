@@ -67,8 +67,9 @@ const currentSlide = ref(0)
 // array con imagenes de content.galeria_welcome
 const images = [
     //las url
-    '/welcome/autentica.png',
-    '/welcome/estacion.png'
+    '/welcome/autentica.jpeg',
+    '/welcome/estacion.jpeg',
+    '/welcome/clase.jpeg'
 ]
 let interval
 
@@ -92,7 +93,7 @@ onMounted(() => {
   isOpen.value = true
 
   // Cambia de foto cada 5 segundos
-  interval = setInterval(nextSlide, 5000)
+  interval = setInterval(nextSlide, 7000)
 })
 
 onUnmounted(() => {

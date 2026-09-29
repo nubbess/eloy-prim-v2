@@ -20,7 +20,9 @@
         </div>
 
         <a href="#contacto" class="navbar__cta">{{ t(content.nav.reservar) }}</a>
-        <router-link to="/blog" class="navbar__link">Blog</router-link>
+        <a href="https://eloyprimtango.blogspot.com/" class="navbar__link">
+          Blog
+        </a>
       </div>
 
       <!-- Hamburger -->
@@ -45,9 +47,9 @@
           {{ t(content.nav.reservar) }}
         </a>
 
-        <router-link to="/blog" class="navbar__mobile-link" @click="menuOpen = false">
+        <a href="https://eloyprimtango.blogspot.com" class="navbar__link">
           Blog
-        </router-link>
+        </a>
       </div>
     </Transition>
   </nav>

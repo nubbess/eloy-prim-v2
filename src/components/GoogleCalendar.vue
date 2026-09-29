@@ -101,8 +101,8 @@ nextTick(measure)
   color: var(--color-negro);
 
   font-family: var(--font-label);
-  font-size: 20 px;
-  font-weight: 500;
+  font-size: 40 px;
+  font-weight: 600;
   letter-spacing: 3px;
   text-transform: uppercase;
 
@@ -119,6 +119,7 @@ nextTick(measure)
 
 .accordion-title {
   font-weight: 500;
+  font-size: 30px;
 }
 
 /* ── Chevron ── */
