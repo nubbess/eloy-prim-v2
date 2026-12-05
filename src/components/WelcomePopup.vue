@@ -3,12 +3,7 @@
     <Transition name="popup">
       <div v-if="isOpen" class="popup-overlay" @click.self="closePopup">
         <div class="popup">
-          
-          <button
-            class="popup-close"
-            @click="closePopup"
-            aria-label="Cerrar"
-          >
+          <button class="popup-close" @click="closePopup" aria-label="Cerrar">
             ×
           </button>
 
@@ -22,34 +17,35 @@
               />
             </Transition>
 
-            <button
-              class="carousel-arrow carousel-arrow--prev"
-              @click="prevSlide"
-              aria-label="Foto anterior"
-            >
-              ←
-            </button>
-
-            <button
-              class="carousel-arrow carousel-arrow--next"
-              @click="nextSlide"
-              aria-label="Foto siguiente"
-            >
-              →
-            </button>
-
-            <div class="carousel-dots">
+            <template v-if="images.length > 1">
               <button
-                v-for="(_, index) in images"
-                :key="index"
-                class="carousel-dot"
-                :class="{ 'is-active': currentSlide === index }"
-                @click="currentSlide = index"
-                :aria-label="`Ir a imagen ${index + 1}`"
-              ></button>
-            </div>
-          </div>
+                class="carousel-arrow carousel-arrow--prev"
+                @click="goPrev"
+                aria-label="Foto anterior"
+              >
+                ←
+              </button>
 
+              <button
+                class="carousel-arrow carousel-arrow--next"
+                @click="goNext"
+                aria-label="Foto siguiente"
+              >
+                →
+              </button>
+
+              <div class="carousel-dots">
+                <button
+                  v-for="(_, index) in images"
+                  :key="index"
+                  class="carousel-dot"
+                  :class="{ 'is-active': currentSlide === index }"
+                  @click="goTo(index)"
+                  :aria-label="`Ir a imagen ${index + 1}`"
+                ></button>
+              </div>
+            </template>
+          </div>
         </div>
       </div>
     </Transition>
@@ -59,23 +55,37 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 
+// Carga automática de todas las imágenes de src/assets/welcome
+const modules = import.meta.glob(
+  '@/assets/welcome/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true, query: '?url', import: 'default' }
+)
+
+// Orden alfabético/numérico por nombre de archivo (01-algo.jpg, 02-algo.jpg…)
+const images = Object.entries(modules)
+  .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+  .map(([, url]) => url)
+
+const AUTOPLAY_MS = 7000
+
 const isOpen = ref(false)
 const currentSlide = ref(0)
+let interval = null
 
+function startAutoplay() {
+  stopAutoplay()
+  if (images.length > 1) {
+    interval = setInterval(nextSlide, AUTOPLAY_MS)
+  }
+}
 
-
-// array con imagenes de content.galeria_welcome
-const images = [
-    //las url
-    '/welcome/autentica.jpeg',
-    '/welcome/estacion.jpeg',
-    '/welcome/clase.jpeg'
-]
-let interval
+function stopAutoplay() {
+  clearInterval(interval)
+  interval = null
+}
 
 function nextSlide() {
-  currentSlide.value =
-    (currentSlide.value + 1) % images.length
+  currentSlide.value = (currentSlide.value + 1) % images.length
 }
 
 function prevSlide() {
@@ -83,22 +93,35 @@ function prevSlide() {
     (currentSlide.value - 1 + images.length) % images.length
 }
 
+// Al navegar a mano, reinicia el timer para que no salte enseguida
+function goNext() {
+  nextSlide()
+  startAutoplay()
+}
+
+function goPrev() {
+  prevSlide()
+  startAutoplay()
+}
+
+function goTo(index) {
+  currentSlide.value = index
+  startAutoplay()
+}
+
 function closePopup() {
   isOpen.value = false
-  clearInterval(interval)
+  stopAutoplay()
 }
 
 onMounted(() => {
-  // Se abre automáticamente al cargar
+  // Si no hay imágenes, no abre el popup
+  if (!images.length) return
   isOpen.value = true
-
-  // Cambia de foto cada 5 segundos
-  interval = setInterval(nextSlide, 7000)
+  startAutoplay()
 })
 
-onUnmounted(() => {
-  clearInterval(interval)
-})
+onUnmounted(stopAutoplay)
 </script>
 
 <style scoped>
@@ -125,7 +148,6 @@ onUnmounted(() => {
 
   background: black;
   border: 1px solid black;
-  /* borde redondeado */
   border-radius: 10px;
   overflow: hidden;
 
@@ -297,7 +319,6 @@ onUnmounted(() => {
   .popup {
     width: 100%;
   }
-
 
   .carousel-arrow {
     width: 38px;
